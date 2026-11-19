@@ -1,5 +1,5 @@
 import type { ProjectEntity } from '@/api';
-import ProjectCard, { PartnerLogo } from '@/components/shared/ProjectCard';
+import ProjectCard, { PartnerLogo, distinctSubtitle } from '@/components/shared/ProjectCard';
 import ScreenshotPeek from '@/components/shared/ScreenshotPeek';
 import { resolveMediaUrl } from '@/lib/media';
 import { cardScreenshot } from '@/lib/screenshots';
@@ -73,7 +73,9 @@ export default function FeaturedProjectsSection({ projects }: FeaturedProjectsSe
                 {leadScreenshot?.logoUrl ? (
                   <PartnerLogo src={leadScreenshot.logoUrl} title={lead.attributes.title} className="mb-5 h-9 max-w-[180px]" />
                 ) : null}
-                <p className="font-heading text-label text-h4i-blue">{projectSubtitle(lead)}</p>
+                {distinctSubtitle(projectSubtitle(lead), lead.attributes.title) ? (
+                  <p className="font-heading text-label text-h4i-blue">{projectSubtitle(lead)}</p>
+                ) : null}
                 <h3 className="mt-2 font-heading text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl">
                   {lead.attributes.title}
                 </h3>

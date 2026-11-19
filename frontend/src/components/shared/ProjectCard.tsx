@@ -75,12 +75,19 @@ export function PartnerLogo({ src, title, className = '' }: { src: string; title
   );
 }
 
+const normalize = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** The subtitle (usually the nonprofit name), unless it just repeats the title. */
+export function distinctSubtitle(subtitle: string | undefined, title: string): string | undefined {
+  return subtitle && normalize(subtitle) !== normalize(title) ? subtitle : undefined;
+}
+
 export default function ProjectCard({
   title,
   path,
   imageUrl,
   imageAltText,
-  subtitle,
+  subtitle: rawSubtitle,
   isLogo = false,
   screenshot,
   variant = 'default',
@@ -88,6 +95,7 @@ export default function ProjectCard({
   className = '',
 }: ProjectCardProps) {
   const href = `/ourwork/${encodeURIComponent(path)}`;
+  const subtitle = distinctSubtitle(rawSubtitle, title);
 
   if (screenshot && variant === 'wide') {
     return (
