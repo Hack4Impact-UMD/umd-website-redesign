@@ -32,6 +32,8 @@ const links = settings.navbar.links.map((link, index) => ({
   mobileDropdownId: `mobile-nav-dropdown-${index}`,
 }));
 
+const donateHref = 'https://collect.bankingcrowded.com/collection/a0d42c0b-8671-4a8d-81f8-11a4cf4be6fb';
+
 const desktopTrigger =
   'flex items-center gap-1 rounded-sm py-2 text-label font-bold text-foreground transition-colors hover:text-h4i-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-h4i-blue focus-visible:ring-offset-4 group-data-[overlay=true]/nav:text-white group-data-[overlay=true]/nav:hover:text-white/75 group-data-[overlay=true]/nav:focus-visible:ring-white group-data-[overlay=true]/nav:focus-visible:ring-offset-transparent';
 const desktopItem =
@@ -72,7 +74,8 @@ const mobileItem =
       )}
     </a>
 
-    <ul class="hidden items-center gap-10 nav:flex">
+    <div class="hidden items-center gap-10 nav:flex">
+    <ul class="flex items-center gap-10">
       {links.map((link) => (
         <li class="relative" data-desktop-item data-has-dropdown={link.dropdown ? 'true' : undefined}>
           <a
@@ -121,6 +124,13 @@ const mobileItem =
         </li>
       ))}
     </ul>
+    <a
+      href={donateHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex min-h-10 items-center justify-center rounded-lg bg-h4i-blue px-5 py-2 text-label font-bold text-white transition-colors hover:bg-h4i-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-h4i-blue focus-visible:ring-offset-2 group-data-[overlay=true]/nav:bg-white group-data-[overlay=true]/nav:text-h4i-blue group-data-[overlay=true]/nav:hover:bg-white/90 group-data-[overlay=true]/nav:focus-visible:ring-white group-data-[overlay=true]/nav:focus-visible:ring-offset-transparent"
+    >Donate</a>
+    </div>
 
     <button
       type="button"
@@ -204,6 +214,14 @@ const mobileItem =
           )}
         </li>
       ))}
+      <li class="px-6 py-4">
+        <a
+          href={donateHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex w-full items-center justify-center rounded-lg bg-h4i-blue px-5 py-3 text-lg font-bold text-white transition-colors hover:bg-h4i-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-h4i-blue focus-visible:ring-offset-2"
+        >Donate</a>
+      </li>
     </ul>
   </div>
 </header>
