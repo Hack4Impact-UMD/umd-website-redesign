@@ -196,19 +196,21 @@ test('a project shows its first screenshot in the hero and the rest in a row bel
   );
 
   const gallery = page.getByRole('region', { name: 'A closer look' });
-  await expect(gallery.getByRole('listitem')).toHaveCount(2);
+  // The gallery repeats the hero shot uncropped alongside the rest.
+  await expect(gallery.getByRole('listitem')).toHaveCount(3);
+  await expect(gallery.getByRole('img', { name: 'Fixture dashboard' })).toBeVisible();
   await expect(gallery.getByRole('img', { name: 'Fixture mobile check-in' })).toBeVisible();
   await expect(gallery.getByRole('img', { name: 'Fixture reports' })).toBeVisible();
-  await expect(gallery.getByRole('img', { name: 'Fixture dashboard' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test('a mobile app project frames its hero screenshot as a phone', async ({ page }) => {
   await installFixtures(page);
   await page.goto('/ourwork/current-community-tool');
-  const shot = page.getByRole('img', { name: 'Community tool home screen' });
+  const hero = page.getByRole('region', { name: 'Current Community Tool' });
+  const shot = hero.getByRole('img', { name: 'Community tool home screen' });
   await expect(shot).toBeVisible();
   const box = await shot.boundingBox();
   expect(box && box.height / box.width).toBeGreaterThan(1.5);
-  await expect(page.getByRole('region', { name: 'A closer look' }).getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'A closer look' }).getByRole('listitem')).toHaveCount(2);
 });
