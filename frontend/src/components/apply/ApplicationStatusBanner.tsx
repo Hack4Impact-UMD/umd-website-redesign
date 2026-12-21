@@ -1,4 +1,5 @@
 import type { ApplicationStatus } from '@/content-schema/apply';
+import { applicationClosesAtMs, formatApplicationDeadline } from '@/content-schema/apply/applicationWindow';
 
 import ApplyLink from './ApplyLink';
 
@@ -11,6 +12,7 @@ type ApplicationStatusBannerProps = {
 function ApplicationStatusBanner({ status, overrideText }: ApplicationStatusBannerProps) {
   const label = overrideText?.trim() || status.label;
   const isOpen = status.state === 'open';
+  const closesAt = applicationClosesAtMs(status);
 
   return (
     <div
@@ -26,6 +28,7 @@ function ApplicationStatusBanner({ status, overrideText }: ApplicationStatusBann
         />
         <span>
           {label}
+          {isOpen && closesAt !== null ? <> Apply by {formatApplicationDeadline(closesAt)}.</> : null}
           {isOpen ? (
             <>
               {' '}

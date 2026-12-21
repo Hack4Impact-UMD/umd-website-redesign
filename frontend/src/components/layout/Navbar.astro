@@ -54,6 +54,7 @@ const mobileItem =
       : 'sticky',
   )}
 >
+  <slot name="banner" />
   <nav
     aria-label="Primary navigation"
     class="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-24"
@@ -263,6 +264,8 @@ const mobileItem =
       closeIcon.classList.toggle('hidden', !open);
       panel.hidden = !open;
       scrim.hidden = !open;
+      // The header is taller than the 68px nav row when a banner sits above it.
+      if (open) scrim.style.top = `${header.getBoundingClientRect().bottom}px`;
       document.body.style.overflow = open ? 'hidden' : '';
       syncOverlay();
     };

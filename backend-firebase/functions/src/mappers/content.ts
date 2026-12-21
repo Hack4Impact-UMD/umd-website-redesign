@@ -87,6 +87,18 @@ const normalizeApplyStudent = (data: any): any => {
   if (!data || typeof data !== 'object') return data;
   return {
     ...data,
+    // FireCMS stores the deadline as a Firestore Timestamp, which would
+    // otherwise serialize as { _seconds, _nanoseconds } and fail the frontend
+    // schema.
+    applicationStatus: data.applicationStatus
+      ? {
+          ...data.applicationStatus,
+          closesAt:
+            data.applicationStatus.closesAt === undefined
+              ? undefined
+              : toIsoDateTimeString(data.applicationStatus.closesAt),
+        }
+      : data.applicationStatus,
     hero: data.hero
       ? {
           ...data.hero,

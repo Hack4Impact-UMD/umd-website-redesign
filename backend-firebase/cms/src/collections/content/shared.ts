@@ -161,6 +161,10 @@ const validateConfiguredValue = (
     return null;
   }
 
+  if (property.dataType === 'date' && verificationTime(value) === null) {
+    return `${path} must be a valid date`;
+  }
+
   if (property.dataType === 'boolean' && typeof value !== 'boolean') {
     return `${path} must be true or false`;
   }
@@ -204,7 +208,7 @@ const hasSafeOpenApplicationUrl = (payload: unknown) => {
   }
 };
 
-const verificationTime = (value: unknown): number | null => {
+export const verificationTime = (value: unknown): number | null => {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.getTime();
   if (typeof value === 'string') {
     const time = new Date(value).getTime();
@@ -257,6 +261,7 @@ export const buildContentCollection = ({
   payloadProperties,
   optionalPayloadPaths = [],
   allowEmptyStringPaths = [],
+  validatePayload,
 }: {
   id: string;
   name: string;
@@ -264,6 +269,8 @@ export const buildContentCollection = ({
   payloadProperties: Record<string, any>;
   optionalPayloadPaths?: string[];
   allowEmptyStringPaths?: string[];
+  /** Collection-specific rules run after the shared structural checks. */
+  validatePayload?: (payload: unknown) => void;
 }) =>
   buildCollection({
     id,
@@ -303,11 +310,13 @@ export const buildContentCollection = ({
         normalizeContentSave(
           values as ContentValues,
           previousValues as ContentValues,
-          (payload) =>
+          (payload) => {
             validateContentPayload(payload, payloadProperties, {
               optionalPaths: optionalPayloadPaths,
               allowEmptyStringPaths,
-            }),
+            });
+            validatePayload?.(payload);
+          },
         ),
     },
   });

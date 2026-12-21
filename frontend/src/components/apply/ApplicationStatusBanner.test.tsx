@@ -21,6 +21,23 @@ describe('ApplicationStatusBanner', () => {
     );
   });
 
+  it('shows the closing deadline in Eastern time when one is set', () => {
+    render(
+      <ApplicationStatusBanner
+        status={{
+          state: 'open',
+          label: 'Applications are now open.',
+          applicationUrl: 'https://apply.example.org/current',
+          closesAt: '2027-01-07T04:59:00.000Z',
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Applications are now open. Apply by Jan 6 at 11:59 PM ET. Apply now',
+    );
+  });
+
   it('shows a closed state without an application link', () => {
     render(
       <ApplicationStatusBanner

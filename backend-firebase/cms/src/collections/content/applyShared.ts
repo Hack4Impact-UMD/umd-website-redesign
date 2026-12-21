@@ -1,4 +1,4 @@
-import { imageProperty } from './shared';
+import { imageProperty, verificationTime } from './shared';
 
 export const applicationStatusProperty = {
   dataType: 'map' as const,
@@ -16,6 +16,19 @@ export const applicationStatusProperty = {
     label: { dataType: 'string' as const, name: 'Status message', multiline: true },
     applicationUrl: { dataType: 'string' as const, name: 'Verified application URL', url: true, contentValidation: 'https' as const },
   },
+};
+
+/**
+ * An open student application must carry a closing time, so a forgotten
+ * "Open" state cannot leave the application live indefinitely.
+ */
+export const requireOpenApplicationDeadline = (payload: unknown) => {
+  const status = (payload as { applicationStatus?: { state?: unknown; closesAt?: unknown } } | null)
+    ?.applicationStatus;
+  if (status?.state !== 'open') return;
+  if (verificationTime(status.closesAt) === null) {
+    throw new Error('Open applications require a closing date and time.');
+  }
 };
 
 export const applyCommonProperties = (collectionId: string) => ({

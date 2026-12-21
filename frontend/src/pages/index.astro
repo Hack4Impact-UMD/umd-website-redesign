@@ -3,13 +3,18 @@ import { loadAllProjects, loadContent } from '@/api/buildData';
 import CTASection from '@/components/home/CTASection';
 import CommunityEventsSection from '@/components/home/CommunityEventsSection';
 import FeaturedProjectsSection from '@/components/home/FeaturedProjectsSection';
+import ApplicationsOpenBanner from '@/components/home/ApplicationsOpenBanner.astro';
 import HeroCarousel from '@/components/home/HeroCarousel';
 import ImpactSection from '@/components/home/ImpactSection';
 import NewsletterSection from '@/components/home/NewsletterSection';
 import NonprofitMapSection from '@/components/home/NonprofitMapSection';
 import SponsorsSection from '@/components/home/SponsorsSection';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
-import { isStudentApplicationOpen, normalizeApplyStudentContent } from '@/content-schema/apply';
+import {
+  applicationClosesAtMs,
+  isStudentApplicationOpen,
+  normalizeApplyStudentContent,
+} from '@/content-schema/apply';
 import { defaultHomeContent, normalizeHomeContent } from '@/content-schema/home';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { STATIC_PAGE_META } from '@/lib/pageMeta';
@@ -21,15 +26,21 @@ const studentApply = normalizeApplyStudentContent(await loadContent('apply/stude
 const studentApplicationsOpen = studentApply
   ? isStudentApplicationOpen(studentApply.applicationStatus, Date.now())
   : false;
+const studentApplicationClosesAt = studentApplicationsOpen && studentApply
+  ? applicationClosesAtMs(studentApply.applicationStatus)
+  : null;
 
 const projects = await loadAllProjects();
 const featuredProjects = projects.filter((project) => project.attributes.isFeatured);
 ---
 <BaseLayout title={STATIC_PAGE_META['/'].title} transparentNav={Boolean(content)}>
+  {studentApplicationClosesAt !== null && (
+    <ApplicationsOpenBanner slot="banner" closesAt={studentApplicationClosesAt} />
+  )}
   {content ? (
     <main class="bg-background">
       {/* Above the fold and swipeable, so it hydrates immediately. */}
-      <HeroCarousel client:load content={content.hero} studentApplicationsOpen={studentApplicationsOpen} />
+      <HeroCarousel client:load content={content.hero} studentApplicationsOpen={studentApplicationsOpen} studentApplicationClosesAt={studentApplicationClosesAt} />
       <ImpactSection content={content.impact} />
       <FeaturedProjectsSection projects={featuredProjects} />
       <NonprofitMapSection content={content.nonprofitMap} />
