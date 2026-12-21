@@ -27,7 +27,9 @@ const settings = resolveSiteSettingsContent(await loadSiteSettings());
   <Head {...Astro.props} />
   <body>
     <div class="min-h-screen flex flex-col">
-      <Navbar settings={settings} transparentOnTop={Astro.props.transparentNav} />
+      <Navbar settings={settings} transparentOnTop={Astro.props.transparentNav}>
+        <slot name="banner" slot="banner" />
+      </Navbar>
       <div class="flex-1">
         <slot />
       </div>

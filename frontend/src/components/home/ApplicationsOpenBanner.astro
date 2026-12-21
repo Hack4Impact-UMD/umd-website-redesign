@@ -1,0 +1,41 @@
+---
+import { formatApplicationDeadline } from '@/content-schema/apply/applicationWindow';
+
+interface Props {
+  /** CMS closing instant for the student application, in epoch ms. */
+  closesAt: number;
+}
+
+const { closesAt } = Astro.props;
+const deadline = formatApplicationDeadline(closesAt);
+const day = deadline.split(' at ')[0];
+---
+{/* Rendered inside the navbar header, above the nav row, so it stays fixed with it. */}
+<a
+  href="/apply/student"
+  data-applications-banner
+  data-testid="applications-open-banner"
+  class="group block bg-h4i-blue text-white transition-colors hover:bg-[#005bb0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+>
+  <span class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 text-center font-body text-sm sm:px-6 sm:text-base lg:px-24">
+    <span>
+      <strong class="font-bold">
+        <span class="sm:hidden">Applications are open!</span>
+        <span class="hidden sm:inline">Student applications are open!</span>
+      </strong>{' '}
+      <span class="hidden sm:inline">Apply by {deadline}.</span>
+      <span class="sm:hidden">Due {day}.</span>
+    </span>
+    <span class="inline-flex items-center gap-1 font-bold underline underline-offset-4">
+      Apply now
+      <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </span>
+  </span>
+</a>
+
+<script is:inline define:vars={{ closesAt }}>
+  // A static build can outlive the deadline; drop the banner once it passes.
+  if (Date.now() >= closesAt) {
+    document.querySelector('[data-applications-banner]')?.remove();
+  }
+</script>

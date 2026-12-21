@@ -3,6 +3,7 @@ import { loadAllProjects, loadContent } from '@/api/buildData';
 import CTASection from '@/components/home/CTASection';
 import CommunityEventsSection from '@/components/home/CommunityEventsSection';
 import FeaturedProjectsSection from '@/components/home/FeaturedProjectsSection';
+import ApplicationsOpenBanner from '@/components/home/ApplicationsOpenBanner.astro';
 import HeroCarousel from '@/components/home/HeroCarousel';
 import ImpactSection from '@/components/home/ImpactSection';
 import NewsletterSection from '@/components/home/NewsletterSection';
@@ -33,6 +34,9 @@ const projects = await loadAllProjects();
 const featuredProjects = projects.filter((project) => project.attributes.isFeatured);
 ---
 <BaseLayout title={STATIC_PAGE_META['/'].title} transparentNav={Boolean(content)}>
+  {studentApplicationClosesAt !== null && (
+    <ApplicationsOpenBanner slot="banner" closesAt={studentApplicationClosesAt} />
+  )}
   {content ? (
     <main class="bg-background">
       {/* Above the fold and swipeable, so it hydrates immediately. */}
