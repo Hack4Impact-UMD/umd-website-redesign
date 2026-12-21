@@ -1,0 +1,15 @@
+{
+  "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
+  // Same bar as the other packages: fail on high or critical production advisories.
+  "high": true,
+  "skip-dev": true,
+  "report-type": "important",
+  // react-router 6.x ReDoS, patched only in 7.18.3+. FireCMS (3.5.3, its latest
+  // release) hard-depends on react-router ^6.28.0, so there is no compatible
+  // fix. The CMS is an authenticated, client-only SPA whose routes are not
+  // attacker-controlled. The other react-router 6 advisories are moderate and
+  // do not fail this audit level. Remove once FireCMS supports react-router 7.
+  "allowlist": [
+    "GHSA-x8j4-g9rr-8j87" // ReDoS in matchPath/matchRoutes trailing-slash handling
+  ]
+}

@@ -34,7 +34,8 @@ jobs:
       - name: Audit production dependencies
         run: |
           npm --prefix backend-firebase/functions audit --omit=dev --audit-level=high
-          npm --prefix backend-firebase/cms audit --omit=dev --audit-level=high
+          # The CMS allowlists react-router 6 advisories that FireCMS pins; see audit-ci.jsonc.
+          (cd backend-firebase/cms && npx --yes audit-ci@8.1.0 --config audit-ci.jsonc)
       - name: Test and build CMS
         env:
           VITE_FIREBASE_API_KEY: test-api-key
