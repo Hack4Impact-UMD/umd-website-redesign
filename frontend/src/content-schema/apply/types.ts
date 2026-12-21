@@ -6,6 +6,11 @@ export const applicationStatusSchema = z.discriminatedUnion('state', [
     state: z.literal('open'),
     label: z.string().min(1),
     applicationUrl: safeHttpsSchema,
+    /** ISO instant the application closes. Without it an open state is treated as closed. */
+    closesAt: z
+      .string()
+      .refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid closing time')
+      .optional(),
   }),
   z.object({
     state: z.literal('closed'),

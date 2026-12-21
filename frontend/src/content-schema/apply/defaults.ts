@@ -13,11 +13,7 @@ export const NONPROFIT_APPLICATION_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSfaeqcwOGt3QR0h4Lmo-fwW4mA108jpeb0p06upiivwxpDArw/viewform?usp=sf_link';
 
 export const defaultApplyStudentContent: ApplyStudentContent = {
-  applicationStatus: {
-    state: 'open',
-    label: 'Applications are open.',
-    applicationUrl: STUDENT_APPLICATION_URL,
-  },
+  applicationStatus: closedStatus(STUDENT_APPLICATION_URL),
   hero: { title: 'Apply as a Student', image: teamPhoto },
   intro: {
     heading: 'Build technology for social impact',

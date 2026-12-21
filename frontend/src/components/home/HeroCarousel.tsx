@@ -5,7 +5,7 @@ import 'keen-slider/keen-slider.min.css';
 
 import type { HomeContent } from '@/content-schema/home';
 import { resolveMediaUrl } from '@/lib/media';
-import { APPLICATION_CLOSES_AT_MS } from '@/content-schema/apply';
+import { formatApplicationDeadline } from '@/content-schema/apply/applicationWindow';
 import CornerBrackets from '@/components/shared/CornerBrackets';
 import { darkPrimaryButton, darkSecondaryButton } from '@/components/shared/buttonStyles';
 import HomeActionLink from './HomeActionLink';
@@ -14,17 +14,27 @@ interface HeroCarouselProps {
   content: HomeContent['hero'];
   /** Whether the CMS marked student applications open at build time. */
   studentApplicationsOpen?: boolean;
+  /** CMS closing instant for the student application, in epoch ms. */
+  studentApplicationClosesAt?: number | null;
 }
 
-export default function HeroCarousel({ content, studentApplicationsOpen = false }: HeroCarouselProps) {
+export default function HeroCarousel({
+  content,
+  studentApplicationsOpen = false,
+  studentApplicationClosesAt = null,
+}: HeroCarouselProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [ready, setReady] = useState(false);
   const hasMultipleSlides = content.slides.length > 1;
   // A static build can outlive the deadline, so re-check the hard close on load.
-  const [applicationsOpen, setApplicationsOpen] = useState(studentApplicationsOpen);
+  const [applicationsOpen, setApplicationsOpen] = useState(
+    studentApplicationsOpen && studentApplicationClosesAt !== null,
+  );
   useEffect(() => {
-    if (Date.now() >= APPLICATION_CLOSES_AT_MS) setApplicationsOpen(false);
-  }, []);
+    if (studentApplicationClosesAt === null || Date.now() >= studentApplicationClosesAt) {
+      setApplicationsOpen(false);
+    }
+  }, [studentApplicationClosesAt]);
 
   const [sliderRef, instanceRef] = useKeenSlider<HTMLDivElement>({
     initial: 0,
@@ -60,17 +70,35 @@ export default function HeroCarousel({ content, studentApplicationsOpen = false 
       </div>
 
       <div className="absolute inset-0">
-        <div className="mx-auto flex h-full max-w-[1440px] flex-col justify-center px-6 pb-16 pt-[68px] sm:px-10 lg:px-24">
+        {applicationsOpen && studentApplicationClosesAt !== null && (
+          // Sits directly under the fixed navbar, which is 68px tall.
+          <a
+            href="/apply/student"
+            data-testid="applications-open-banner"
+            className="group absolute inset-x-0 top-[68px] z-10 block bg-h4i-blue text-white transition-colors hover:bg-h4i-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+          >
+            <span className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 py-3 text-center font-body text-sm sm:px-10 sm:text-base lg:px-24">
+              <span>
+                <strong className="font-bold">
+                  <span className="sm:hidden">Applications are open!</span>
+                  <span className="hidden sm:inline">Student applications are open!</span>
+                </strong>{' '}
+                <span className="hidden sm:inline">Apply by {formatApplicationDeadline(studentApplicationClosesAt)}.</span>
+                <span className="sm:hidden">Due {formatApplicationDeadline(studentApplicationClosesAt).split(' at ')[0]}.</span>
+              </span>
+              <span className="inline-flex items-center gap-1 font-bold underline underline-offset-4">
+                Apply now
+                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </span>
+          </a>
+        )}
+        <div
+          className={`mx-auto flex h-full max-w-[1440px] flex-col justify-center px-6 pb-16 sm:px-10 lg:px-24 ${
+            applicationsOpen ? 'pt-[116px]' : 'pt-[68px]'
+          }`}
+        >
           <div className="max-w-3xl text-white">
-            {applicationsOpen && (
-              <a
-                href="/apply/student"
-                className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/60 px-4 py-1.5 font-body text-sm text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                Student applications are open
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
             <div className="relative py-5 sm:py-6">
               <CornerBrackets />
               <h1

@@ -1,27 +1,35 @@
 import type { ApplicationStatus } from './types';
 
 /**
- * Hard close for the student application cycle, independent of the CMS.
+ * The instant the student application closes, from the CMS
+ * `applicationStatus.closesAt`, or null when there is none.
  *
- * The CMS `applicationStatus.state` says whether a cycle is open; this says
- * when it ends regardless. Both must agree for the CTAs to activate, so
- * forgetting to flip the CMS field cannot leave a dead application link live.
- *
- * Update this each cycle. Because it is a module constant rather than content,
- * it cannot be changed from FireCMS -- and under static prerendering it is
- * evaluated at build time, so a change needs a rebuild to take effect.
+ * The CMS refuses to publish an open state without a closing time, so a missing
+ * or unparseable value is treated as already closed: a forgotten "Open" state
+ * can never leave a dead application link live.
  */
-export const APPLICATION_CLOSES_AT_ET = '2026-08-04T00:00:00-04:00';
-
-export const APPLICATION_CLOSES_AT_MS = new Date(APPLICATION_CLOSES_AT_ET).getTime();
+export const applicationClosesAtMs = (status: ApplicationStatus): number | null => {
+  if (status.state !== 'open' || !status.closesAt) return null;
+  const time = Date.parse(status.closesAt);
+  return Number.isNaN(time) ? null : time;
+};
 
 /**
  * Whether the student application is open at `now`.
  *
  * `now` is a parameter rather than an internal Date.now() call so this can be
- * asserted at fixed instants either side of the deadline. Tests that rely on
- * the wall clock pass until the deadline passes and then fail forever, which
- * is exactly what happened to the previous StudentApply test in August 2026.
+ * asserted at fixed instants either side of the deadline. Under static
+ * prerendering this runs at build time, so pages also re-check on load.
  */
-export const isStudentApplicationOpen = (status: ApplicationStatus, now = Date.now()) =>
-  status.state === 'open' && now < APPLICATION_CLOSES_AT_MS;
+export const isStudentApplicationOpen = (status: ApplicationStatus, now = Date.now()) => {
+  const closesAt = applicationClosesAtMs(status);
+  return closesAt !== null && now < closesAt;
+};
+
+/** "Jan 6 at 11:59 PM ET", for banners. */
+export const formatApplicationDeadline = (closesAtMs: number) => {
+  const date = new Date(closesAtMs);
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(date);
+  const time = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(date);
+  return `${day} at ${time} ET`;
+};

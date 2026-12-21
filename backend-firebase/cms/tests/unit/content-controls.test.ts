@@ -238,3 +238,21 @@ describe('content collection controls', () => {
     expect(() => validateContentPayload(payload, properties)).toThrow(message);
   });
 });
+
+describe('student application deadline', () => {
+  it('requires a closing time while the student application is open', async () => {
+    const { requireOpenApplicationDeadline } = await import('../../src/collections/content/applyShared');
+    const open = { state: 'open', label: 'Open', applicationUrl: 'https://example.org' };
+    expect(() => requireOpenApplicationDeadline({ applicationStatus: open })).toThrow(/closing date/);
+    expect(() =>
+      requireOpenApplicationDeadline({ applicationStatus: { ...open, closesAt: new Date('2027-01-07T04:59:00Z') } }),
+    ).not.toThrow();
+    expect(() => requireOpenApplicationDeadline({ applicationStatus: { state: 'closed', label: 'Closed' } })).not.toThrow();
+  });
+
+  it('rejects an invalid date value in a configured date field', () => {
+    expect(() =>
+      validateContentPayload({ when: 'not a date' }, { when: { dataType: 'date' } }),
+    ).toThrow(/valid date/);
+  });
+});

@@ -2,7 +2,7 @@
 import { loadContent } from '@/api/buildData';
 import StudentApplySections from '@/components/apply/StudentApplySections';
 import {
-  APPLICATION_CLOSES_AT_MS,
+  applicationClosesAtMs,
   isStudentApplicationOpen,
   normalizeApplyStudentContent,
 } from '@/content-schema/apply';
@@ -25,13 +25,14 @@ const applicationIsOpen = content
   ? isStudentApplicationOpen(content.applicationStatus, Date.now())
   : false;
 const applicationUrl = content?.applicationStatus.applicationUrl ?? '';
+const closesAt = content ? applicationClosesAtMs(content.applicationStatus) : null;
 ---
 <BaseLayout {...STATIC_PAGE_META['/apply/student']} canonicalPath={canonicalPath} transparentNav={Boolean(content)}>
   <StudentApplySections content={content} applicationIsOpen={applicationIsOpen} />
 </BaseLayout>
 
 {applicationIsOpen && applicationUrl && (
-  <script is:inline define:vars={{ closesAt: APPLICATION_CLOSES_AT_MS, applicationUrl }}>
+  <script is:inline define:vars={{ closesAt, applicationUrl }}>
     // This page was built while applications were still open. If the deadline
     // has passed since, close the CTAs here rather than leave a dead
     // application link live until the next rebuild. Selecting by the known

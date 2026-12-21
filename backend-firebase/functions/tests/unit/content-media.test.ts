@@ -27,3 +27,24 @@ describe('content media normalization', () => {
     });
   });
 });
+
+describe('student application deadline', () => {
+  it('serializes a Firestore Timestamp closesAt to an ISO string', async () => {
+    const { Timestamp } = await import('firebase-admin/firestore');
+    const content = normalizeContentMedia('apply/student', {
+      applicationStatus: {
+        state: 'open',
+        label: 'Applications are open.',
+        closesAt: Timestamp.fromDate(new Date('2027-01-06T23:59:00-05:00')),
+      },
+    });
+    expect(content.applicationStatus.closesAt).toBe('2027-01-07T04:59:00.000Z');
+  });
+
+  it('leaves a missing closesAt absent', () => {
+    const content = normalizeContentMedia('apply/student', {
+      applicationStatus: { state: 'closed', label: 'Closed' },
+    });
+    expect(content.applicationStatus.closesAt).toBeUndefined();
+  });
+});
